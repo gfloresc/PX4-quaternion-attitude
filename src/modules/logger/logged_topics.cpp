@@ -215,7 +215,7 @@ void LoggedTopics::add_default_topics()
 	add_topic("actuator_servos", 100);
 	add_topic_multi("vehicle_thrust_setpoint", 20, 2);
 	add_topic_multi("vehicle_torque_setpoint", 20, 2);
-	add_optional_topic("quat_att_control_status");
+	add_topic("quat_att_control_status");
 
 	// SYS_HITL: default ground truth logging for simulation
 	int32_t sys_hitl = 0;
@@ -285,7 +285,7 @@ void LoggedTopics::add_high_rate_topics()
 	add_topic("actuator_servos");
 	add_topic_multi("vehicle_thrust_setpoint", 0, 2);
 	add_topic_multi("vehicle_torque_setpoint", 0, 2);
-	add_optional_topic("quat_att_control_status");
+	add_topic("quat_att_control_status");
 }
 
 void LoggedTopics::add_debug_topics()

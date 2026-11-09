@@ -116,7 +116,9 @@ struct ulog_message_format_s {
 	uint16_t msg_size; ///< size of message - ULOG_MSG_HEADER_LEN
 	uint8_t msg_type = static_cast<uint8_t>(ULogMessageType::FORMAT);
 
-	char format[1600];
+	// 1600 truncates estimator_status_flags in v1.17.0 ("Format ... too long") and makes
+	// the ULog unreadable by pyulog; enlarged for the SITL validation logs.
+	char format[2600];
 };
 
 /**

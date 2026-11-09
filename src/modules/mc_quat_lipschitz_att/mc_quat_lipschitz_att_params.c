@@ -212,3 +212,33 @@ PARAM_DEFINE_FLOAT(MC_QA_WD_CUT, 20.0f);
  * @group Quaternion Attitude Control
  */
 PARAM_DEFINE_FLOAT(MC_QA_WDD_CUT, 20.0f);
+
+/**
+ * Maximum plausible desired body rate for the setpoint differentiator
+ *
+ * If two consecutive attitude setpoints differ by a rotation faster than this, the
+ * change is treated as a step (not a velocity): Omega_d and dOmega_d are reset to zero
+ * and the controller regulates towards the new setpoint.
+ *
+ * @unit rad/s
+ * @min 0.5
+ * @max 50.0
+ * @decimal 2
+ * @group Quaternion Attitude Control
+ */
+PARAM_DEFINE_FLOAT(MC_QA_WD_MAX, 6.0f);
+
+/**
+ * Yaw torque saturation of the quaternion attitude controllers
+ *
+ * Component-wise saturation of the yaw torque [N m] applied after the control law by all
+ * three modules. The x500 yaw authority at hover is about 0.19 N m (one motor saturates),
+ * ten times less than roll/pitch, while the laws are isotropic. 0 disables.
+ *
+ * @unit Nm
+ * @min 0.0
+ * @max 10.0
+ * @decimal 3
+ * @group Quaternion Attitude Control
+ */
+PARAM_DEFINE_FLOAT(MC_QA_TAU_MAX_Y, 0.19f);

@@ -97,10 +97,12 @@ void QuatAttitudeModuleBase::updateReference(const vehicle_attitude_setpoint_s &
 	if (_have_setpoint) {
 		const float dt = (sp.timestamp - _sp_timestamp) * 1e-6f;
 
-		if (dt > 0.0005f && dt < 0.2f) {
-			Quatf dq = _q_d.inversed() * q_d;
-			dq.canonicalize();
-			const Vector3f theta = AxisAnglef(dq);   // rotation vector, desired body frame
+		Quatf dq = _q_d.inversed() * q_d;
+		dq.canonicalize();
+		const Vector3f theta = AxisAnglef(dq);   // rotation vector, desired body frame
+		const bool jump = (dt > 0.0005f) && (theta.norm() / dt > _common.wd_max.get());
+
+		if (dt > 0.0005f && dt < 0.2f && !jump) {
 			const Vector3f omega_raw = theta / dt;
 			const Vector3f omega_filt = _omega_d_filter.update(omega_raw, dt);
 
@@ -112,8 +114,10 @@ void QuatAttitudeModuleBase::updateReference(const vehicle_attitude_setpoint_s &
 			_omega_d = (mode >= 1) ? omega_filt : Vector3f{};
 			_omega_d_dot = (mode >= 2) ? omega_dot_filt : Vector3f{};
 
-		} else if (dt >= 0.2f) {
-			// gap in the setpoint stream: restart the differentiator
+		} else if (dt >= 0.2f || jump) {
+			// gap in the setpoint stream, or a setpoint *step* (rotation faster than MC_QA_WD_MAX,
+			// e.g. the S2 attitude step): a discontinuity is not a velocity -> restart the
+			// differentiator so the law runs as pure regulation towards the new setpoint
 			_omega_d.setZero();
 			_omega_d_dot.setZero();
 			_omega_d_prev_filt.setZero();
@@ -217,7 +221,17 @@ void QuatAttitudeModuleBase::Run()
 	_omega_d_dot.copyTo(st.omega_d_dot);
 
 	if (run) {
-		const Vector3f tau_nm = computeTorqueNm(_q, omega, _q_d, _omega_d, _omega_d_dot, st);
+		Vector3f tau_nm = computeTorqueNm(_q, omega, _q_d, _omega_d, _omega_d_dot, st);
+
+		// yaw has ~10x less authority than roll/pitch on the x500: component-wise
+		// saturation of the yaw torque (SPEC Sec. 3 allows component-wise saturation;
+		// it is reported through status.saturated)
+		const float ty = _common.tau_max_y.get();
+
+		if (ty > 0.f && fabsf(tau_nm(2)) > ty) {
+			tau_nm(2) = (tau_nm(2) > 0.f) ? ty : -ty;
+			st.saturated = true;
+		}
 
 		// N m -> normalized through the measured allocator mapping
 		Vector3f tau_norm(tau_nm(0) / _common.trq_r.get(), tau_nm(1) / _common.trq_p.get(),

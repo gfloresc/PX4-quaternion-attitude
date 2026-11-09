@@ -162,7 +162,9 @@ private:
 			(ParamFloat<px4::params::MC_QA_TRQ_Y>) trq_y,
 			(ParamInt<px4::params::MC_QA_FF_MODE>) ff_mode,
 			(ParamFloat<px4::params::MC_QA_WD_CUT>) wd_cut,
-			(ParamFloat<px4::params::MC_QA_WDD_CUT>) wdd_cut
+			(ParamFloat<px4::params::MC_QA_WDD_CUT>) wdd_cut,
+			(ParamFloat<px4::params::MC_QA_WD_MAX>) wd_max,
+			(ParamFloat<px4::params::MC_QA_TAU_MAX_Y>) tau_max_y
 		)
 	} _common{this};
 };
