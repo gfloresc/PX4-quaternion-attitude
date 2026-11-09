@@ -20,6 +20,14 @@ mc_rate_control start
 #
 mc_att_control start
 
+#
+# Quaternion attitude controllers (selected with MC_ATT_CTRL_SEL, see mc_att_control params).
+# They only publish when selected; the native cascade stands down then.
+#
+mc_quat_lipschitz_att start
+mc_quat_pd_att start
+mc_quat_ftsmc_att start
+
 if param greater -s MC_AT_EN 0
 then
 	mc_autotune_attitude_control start

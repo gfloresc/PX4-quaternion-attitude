@@ -99,6 +99,8 @@ private:
 	uORB::Subscription _vehicle_land_detected_sub{ORB_ID(vehicle_land_detected)};
 	uORB::Subscription _vehicle_rates_setpoint_sub{ORB_ID(vehicle_rates_setpoint)};
 	uORB::Subscription _vehicle_status_sub{ORB_ID(vehicle_status)};
+	// external quaternion attitude controllers (MC_ATT_CTRL_SEL != 0): watch their torque publications
+	uORB::Subscription _external_torque_sub{ORB_ID(vehicle_torque_setpoint)};
 
 	uORB::SubscriptionInterval _parameter_update_sub{ORB_ID(parameter_update), 1_s};
 
@@ -114,6 +116,9 @@ private:
 	vehicle_status_s	_vehicle_status{};
 
 	bool _landed{true};
+	hrt_abstime _external_torque_last{0};
+	bool _external_active{false};
+	bool _external_fallback_warned{false};
 	bool _maybe_landed{true};
 
 	hrt_abstime _last_run{0};
@@ -154,6 +159,7 @@ private:
 		(ParamFloat<px4::params::MC_YAWRATE_FF>) _param_mc_yawrate_ff,
 		(ParamFloat<px4::params::MC_YAWRATE_K>) _param_mc_yawrate_k,
 		(ParamFloat<px4::params::MC_YAW_TQ_CUTOFF>) _param_mc_yaw_tq_cutoff,
+		(ParamInt<px4::params::MC_ATT_CTRL_SEL>) _param_mc_att_ctrl_sel,
 
 		(ParamFloat<px4::params::MC_ACRO_R_MAX>) _param_mc_acro_r_max,
 		(ParamFloat<px4::params::MC_ACRO_P_MAX>) _param_mc_acro_p_max,

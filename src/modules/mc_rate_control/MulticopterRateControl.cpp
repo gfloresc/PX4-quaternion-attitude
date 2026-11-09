@@ -33,6 +33,8 @@
 
 #include "MulticopterRateControl.hpp"
 
+#include <inttypes.h>
+
 #include <drivers/drv_hrt.h>
 #include <circuit_breaker/circuit_breaker.h>
 #include <mathlib/math/Limits.hpp>
@@ -185,8 +187,45 @@ MulticopterRateControl::Run()
 			}
 		}
 
+		// External attitude controller selected (MC_ATT_CTRL_SEL != 0): the selected
+		// mc_quat_*_att module publishes torque/thrust and the native cascade stands down.
+		// Watchdog: if no external torque setpoint arrives for 300 ms while attitude control
+		// is enabled, or attitude control is disabled (acro), this module publishes again.
+		bool external_selected = (_param_mc_att_ctrl_sel.get() != 0);
+
+		if (external_selected) {
+			vehicle_torque_setpoint_s ext{};
+
+			if (_external_torque_sub.update(&ext)) {
+				_external_torque_last = ext.timestamp;
+			}
+
+			const bool fresh = (_external_torque_last != 0) && (hrt_elapsed_time(&_external_torque_last) < 300_ms);
+			const bool want_external = _vehicle_control_mode.flag_control_attitude_enabled;
+
+			if (want_external && !fresh && _vehicle_control_mode.flag_armed && !_external_fallback_warned) {
+				PX4_WARN("MC_ATT_CTRL_SEL=%" PRId32 " but no external torque setpoint, native rate control active",
+					 _param_mc_att_ctrl_sel.get());
+				_external_fallback_warned = true;
+			}
+
+			_external_active = want_external && fresh;
+
+			if (_external_active) {
+				_external_fallback_warned = false;
+			}
+
+		} else {
+			_external_active = false;
+			_external_torque_last = 0;
+		}
+
 		// run the rate controller
-		if (_vehicle_control_mode.flag_control_rates_enabled) {
+		if (_vehicle_control_mode.flag_control_rates_enabled && _external_active) {
+			// keep the integrator clean for a possible fallback, publish nothing
+			_rate_control.resetIntegral();
+
+		} else if (_vehicle_control_mode.flag_control_rates_enabled) {
 
 			// reset integral if disarmed
 			if (!_vehicle_control_mode.flag_armed || _vehicle_status.vehicle_type != vehicle_status_s::VEHICLE_TYPE_ROTARY_WING) {

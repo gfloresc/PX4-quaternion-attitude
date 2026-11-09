@@ -1,0 +1,8 @@
+menuconfig MODULES_MC_QUAT_FTSMC_ATT
+	bool "mc_quat_ftsmc_att"
+	default n
+	select MODULES_MC_QUAT_LIPSCHITZ_ATT
+	---help---
+		Quaternion fixed-time sliding-mode attitude controller baseline (QFTSMC, raw),
+		selected with MC_ATT_CTRL_SEL = 3. Uses the common MC_QA_* parameters of
+		mc_quat_lipschitz_att.

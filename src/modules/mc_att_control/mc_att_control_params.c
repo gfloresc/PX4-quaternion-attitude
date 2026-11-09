@@ -158,3 +158,21 @@ PARAM_DEFINE_FLOAT(MC_YAWRATE_MAX, 200.0f);
  * @group Multicopter Position Control
  */
 PARAM_DEFINE_FLOAT(MC_MAN_TILT_TAU, 0.0f);
+
+/**
+ * Attitude controller selection
+ *
+ * Selects which module closes the attitude loop and publishes vehicle_torque_setpoint.
+ * With a value other than 0 the native mc_att_control + mc_rate_control cascade stands
+ * down (mc_rate_control stops publishing torque/thrust) and the selected
+ * mc_quat_*_att module publishes instead. mc_rate_control resumes automatically if the
+ * selected module stops publishing for more than 300 ms (watchdog) or when attitude
+ * control is not enabled (e.g. acro), so failsafe and landing paths keep working.
+ *
+ * @value 0 PX4 native (mc_att_control + mc_rate_control)
+ * @value 1 Lipschitz quaternion feedback (mc_quat_lipschitz_att)
+ * @value 2 Quaternion/geometric PD (mc_quat_pd_att)
+ * @value 3 Quaternion fixed-time SMC (mc_quat_ftsmc_att)
+ * @group Multicopter Attitude Control
+ */
+PARAM_DEFINE_INT32(MC_ATT_CTRL_SEL, 0);

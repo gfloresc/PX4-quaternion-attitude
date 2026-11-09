@@ -1,0 +1,7 @@
+menuconfig MODULES_MC_QUAT_PD_ATT
+	bool "mc_quat_pd_att"
+	default n
+	select MODULES_MC_QUAT_LIPSCHITZ_ATT
+	---help---
+		Quaternion/geometric PD attitude controller baseline, selected with
+		MC_ATT_CTRL_SEL = 2. Uses the common MC_QA_* parameters of mc_quat_lipschitz_att.
