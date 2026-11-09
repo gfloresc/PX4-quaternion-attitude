@@ -47,9 +47,13 @@
  *
  * Topics (prefix = topic_prefix):
  *   prefix/schedule  (gz.msgs.Float_V, subscribed)
- *       [bias_x, bias_y, bias_z, n, (t0, t1, tx, ty, tz) x n]
+ *       [bias_x, bias_y, bias_z, n, (t0, t1, tx, ty, tz) x n,
+ *        optional payload: t_attach, t_detach, mass_kg, ox, oy, oz]
  *       torques in N m in the PX4 body frame (FRD: x forward, y right, z down),
  *       times in seconds relative to the first simulation step after reception.
+ *       The optional payload emulates a point mass attached at the body-frame offset
+ *       (ox, oy, oz) [m] between t_attach and t_detach: its weight is applied as a world
+ *       force at that offset (i.e. the force plus the body-frame torque r x F).
  *   prefix/stop      (gz.msgs.Empty, subscribed): clears the schedule.
  *   prefix/applied   (gz.msgs.Wrench, published every step while a schedule is
  *       active): torque actually applied in the FRD body frame, header stamp =
@@ -118,6 +122,12 @@ private:
 	gz::math::Vector3d _pending_bias{0, 0, 0};
 	std::vector<TorquePulse> _pending_pulses;
 	bool _last_nonzero{false};
+
+	struct Payload {
+		bool enabled{false};
+		double t_attach{0}, t_detach{1e9}, mass{0};
+		gz::math::Vector3d offset_frd{0, 0, 0};
+	} _payload, _pending_payload;
 };
 
 } // namespace custom
