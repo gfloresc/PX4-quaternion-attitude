@@ -45,13 +45,20 @@
  *     <offset>-4 -3 2</offset>        world-frame offset of the camera from the target [m]
  *     <time_constant>0.8</time_constant>   easing [s]
  *     <orbit_rate>0</orbit_rate>      optional slow orbit of the offset about z [rad/s]
+ *     <topic_prefix>/video/follow</topic_prefix>
  *   </plugin>
+ * Runtime configuration (scenario runners): <prefix>/offset (gz.msgs.Vector3d),
+ * <prefix>/tau (gz.msgs.Double), <prefix>/orbit_rate (gz.msgs.Double).
  */
 
 #pragma once
 
 #include <gz/sim/System.hh>
 #include <gz/math/Pose3.hh>
+#include <gz/transport/Node.hh>
+#include <gz/msgs/vector3d.pb.h>
+#include <gz/msgs/double.pb.h>
+#include <mutex>
 #include <string>
 
 namespace custom
@@ -83,6 +90,12 @@ private:
 	gz::math::Vector3d _look;
 	bool _init{false};
 	double _t_prev{0};
+	std::string _prefix{"/video/follow"};
+	gz::transport::Node _node;
+	std::mutex _mutex;
+	void onOffset(const gz::msgs::Vector3d &_msg);
+	void onTau(const gz::msgs::Double &_msg);
+	void onOrbit(const gz::msgs::Double &_msg);
 };
 
 } // namespace custom

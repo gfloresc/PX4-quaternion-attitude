@@ -66,12 +66,38 @@ void FollowCamera::Configure(const gz::sim::Entity &, const std::shared_ptr<cons
 
 	if (_sdf->HasElement("orbit_rate")) { _orbit_rate = _sdf->Get<double>("orbit_rate"); }
 
+	if (_sdf->HasElement("topic_prefix")) { _prefix = _sdf->Get<std::string>("topic_prefix"); }
+
+	_node.Subscribe(_prefix + "/offset", &FollowCamera::onOffset, this);
+	_node.Subscribe(_prefix + "/tau", &FollowCamera::onTau, this);
+	_node.Subscribe(_prefix + "/orbit_rate", &FollowCamera::onOrbit, this);
+
 	std::cout << "[FollowCamera] '" << _camera_model << "' follows '" << _target_model << "' offset " << _offset << std::endl;
+}
+
+void FollowCamera::onOffset(const gz::msgs::Vector3d &_msg)
+{
+	std::lock_guard<std::mutex> lock(_mutex);
+	_offset.Set(_msg.x(), _msg.y(), _msg.z());
+}
+
+void FollowCamera::onTau(const gz::msgs::Double &_msg)
+{
+	std::lock_guard<std::mutex> lock(_mutex);
+	_tau = std::max(0.01, _msg.data());
+}
+
+void FollowCamera::onOrbit(const gz::msgs::Double &_msg)
+{
+	std::lock_guard<std::mutex> lock(_mutex);
+	_orbit_rate = _msg.data();
 }
 
 void FollowCamera::PreUpdate(const gz::sim::UpdateInfo &_info, gz::sim::EntityComponentManager &_ecm)
 {
 	if (_info.paused) { return; }
+
+	std::lock_guard<std::mutex> lock(_mutex);
 
 	if (_cam == gz::sim::kNullEntity) {
 		_cam = _ecm.EntityByComponents(gz::sim::components::Name(_camera_model), gz::sim::components::Model());
