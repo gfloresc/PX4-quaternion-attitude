@@ -51,6 +51,7 @@
 #include <uORB/topics/battery_status.h>
 #include <uORB/topics/control_allocator_status.h>
 #include <uORB/topics/manual_control_setpoint.h>
+#include <uORB/topics/quat_att_control_status.h>
 #include <uORB/topics/parameter_update.h>
 #include <uORB/topics/rate_ctrl_status.h>
 #include <uORB/topics/vehicle_angular_velocity.h>
@@ -99,8 +100,8 @@ private:
 	uORB::Subscription _vehicle_land_detected_sub{ORB_ID(vehicle_land_detected)};
 	uORB::Subscription _vehicle_rates_setpoint_sub{ORB_ID(vehicle_rates_setpoint)};
 	uORB::Subscription _vehicle_status_sub{ORB_ID(vehicle_status)};
-	// external quaternion attitude controllers (MC_ATT_CTRL_SEL != 0): watch their torque publications
-	uORB::Subscription _external_torque_sub{ORB_ID(vehicle_torque_setpoint)};
+	// external quaternion attitude controllers (MC_ATT_CTRL_SEL != 0): watch their status topic
+	uORB::Subscription _external_status_sub{ORB_ID(quat_att_control_status)};
 
 	uORB::SubscriptionInterval _parameter_update_sub{ORB_ID(parameter_update), 1_s};
 

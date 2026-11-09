@@ -187,37 +187,32 @@ MulticopterRateControl::Run()
 			}
 		}
 
-		// External attitude controller selected (MC_ATT_CTRL_SEL != 0): the selected
-		// mc_quat_*_att module publishes torque/thrust and the native cascade stands down.
-		// Watchdog: if no external torque setpoint arrives for 300 ms while attitude control
-		// is enabled, or attitude control is disabled (acro), this module publishes again.
-		bool external_selected = (_param_mc_att_ctrl_sel.get() != 0);
+		// External attitude controller (MC_ATT_CTRL_SEL != 0): the selected mc_quat_*_att module
+		// publishes torque/thrust and reports it in quat_att_control_status.active; the native
+		// cascade stands down while that report is fresh (< 300 ms). The hand-over therefore
+		// follows the modules themselves (immediate), not the 1 Hz parameter poll; if the module
+		// stops (or attitude control is disabled, e.g. acro), this loop publishes again.
+		quat_att_control_status_s ext{};
 
-		if (external_selected) {
-			vehicle_torque_setpoint_s ext{};
-
-			if (_external_torque_sub.update(&ext)) {
+		while (_external_status_sub.update(&ext)) {
+			if (ext.active) {
 				_external_torque_last = ext.timestamp;
 			}
+		}
 
-			const bool fresh = (_external_torque_last != 0) && (hrt_elapsed_time(&_external_torque_last) < 300_ms);
-			const bool want_external = _vehicle_control_mode.flag_control_attitude_enabled;
+		const bool fresh = (_external_torque_last != 0) && (hrt_elapsed_time(&_external_torque_last) < 300_ms);
+		const bool want_external = (_param_mc_att_ctrl_sel.get() != 0) && _vehicle_control_mode.flag_control_attitude_enabled;
 
-			if (want_external && !fresh && _vehicle_control_mode.flag_armed && !_external_fallback_warned) {
-				PX4_WARN("MC_ATT_CTRL_SEL=%" PRId32 " but no external torque setpoint, native rate control active",
-					 _param_mc_att_ctrl_sel.get());
-				_external_fallback_warned = true;
-			}
+		if (want_external && !fresh && _vehicle_control_mode.flag_armed && !_external_fallback_warned) {
+			PX4_WARN("MC_ATT_CTRL_SEL=%" PRId32 " but no external controller active, native rate control active",
+				 _param_mc_att_ctrl_sel.get());
+			_external_fallback_warned = true;
+		}
 
-			_external_active = want_external && fresh;
+		_external_active = fresh && _vehicle_control_mode.flag_control_attitude_enabled;
 
-			if (_external_active) {
-				_external_fallback_warned = false;
-			}
-
-		} else {
-			_external_active = false;
-			_external_torque_last = 0;
+		if (_external_active) {
+			_external_fallback_warned = false;
 		}
 
 		// run the rate controller
