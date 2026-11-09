@@ -37,7 +37,8 @@
  * Parameters of the quaternion fixed-time sliding-mode baseline (MC_QSM_*).
  * Sliding surface S = Omega~ + a1 sig(q_e)^p + a2 sig(q_e)^q,
  * reaching law -ups S/|S| - b1 sig(S)^p1 - b2 sig(S)^q1.
- * Defaults are a first x500 scaling of the Python baseline; final tuning in report.md.
+ * Defaults are the x500 tuning of report.md (S2 at 90 deg: same settling time as the
+ * proposed controller within the same torque budget).
  */
 
 /**
@@ -48,7 +49,7 @@
  * @decimal 4
  * @group Quaternion Attitude Control
  */
-PARAM_DEFINE_FLOAT(MC_QSM_A1, 4.0f);
+PARAM_DEFINE_FLOAT(MC_QSM_A1, 3.0f);
 
 /**
  * QFTSMC sliding-surface gain alpha2
@@ -100,7 +101,7 @@ PARAM_DEFINE_FLOAT(MC_QSM_B1, 0.2f);
  * @decimal 4
  * @group Quaternion Attitude Control
  */
-PARAM_DEFINE_FLOAT(MC_QSM_B2, 0.1f);
+PARAM_DEFINE_FLOAT(MC_QSM_B2, 0.08f);
 
 /**
  * QFTSMC reaching exponent p1 (< 1)
@@ -133,7 +134,7 @@ PARAM_DEFINE_FLOAT(MC_QSM_Q1, 1.5f);
  * @decimal 4
  * @group Quaternion Attitude Control
  */
-PARAM_DEFINE_FLOAT(MC_QSM_UPS, 0.2f);
+PARAM_DEFINE_FLOAT(MC_QSM_UPS, 0.15f);
 
 /**
  * QFTSMC boundary layer phi

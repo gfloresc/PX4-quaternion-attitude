@@ -35,8 +35,8 @@
  * @file mc_quat_pd_att_params.c
  *
  * Parameters of the quaternion/geometric PD attitude baseline (MC_QPD_*).
- * Defaults are a first x500 scaling of the paper values; the final tuning
- * (same effort as the proposed controller, same S2 settling target) is in report.md.
+ * Defaults are the x500 tuning of report.md (S2 at 90 deg: same settling time as the
+ * proposed controller within the same torque budget).
  */
 
 /**
