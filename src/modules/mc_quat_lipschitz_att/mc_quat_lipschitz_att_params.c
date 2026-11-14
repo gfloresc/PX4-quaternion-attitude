@@ -242,3 +242,39 @@ PARAM_DEFINE_FLOAT(MC_QA_WD_MAX, 6.0f);
  * @group Quaternion Attitude Control
  */
 PARAM_DEFINE_FLOAT(MC_QA_TAU_MAX_Y, 0.19f);
+
+/**
+ * Reference source of the quaternion attitude controllers
+ *
+ * 0: attitude setpoint stream (Omega_d by filtered differentiation, see MC_QA_FF_MODE).
+ * 1: analytic tracking reference of the paper, yaw A sin(om t) then pitch A/2 sin(2 om t)
+ * on top of the attitude setpoint at the instant the parameter is set, with the exact
+ * Omega_d and dOmega_d/dt. The thrust is still taken from the attitude setpoint.
+ *
+ * @value 0 Setpoint stream
+ * @value 1 Analytic reference
+ * @group Quaternion Attitude Control
+ */
+PARAM_DEFINE_INT32(MC_QA_REF_MODE, 0);
+
+/**
+ * Analytic reference amplitude A
+ *
+ * @unit rad
+ * @min 0.0
+ * @max 3.0
+ * @decimal 4
+ * @group Quaternion Attitude Control
+ */
+PARAM_DEFINE_FLOAT(MC_QA_REF_A, 1.5708f);
+
+/**
+ * Analytic reference angular frequency om
+ *
+ * @unit rad/s
+ * @min 0.0
+ * @max 10.0
+ * @decimal 3
+ * @group Quaternion Attitude Control
+ */
+PARAM_DEFINE_FLOAT(MC_QA_REF_OM, 1.6f);

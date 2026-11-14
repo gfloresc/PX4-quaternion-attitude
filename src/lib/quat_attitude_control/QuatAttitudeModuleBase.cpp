@@ -134,6 +134,37 @@ void QuatAttitudeModuleBase::updateReference(const vehicle_attitude_setpoint_s &
 	_have_setpoint = true;
 }
 
+/*
+ * Analytic tracking reference of the paper (Sec. V, tracking case): yaw
+ * psi = A sin(om t) followed by pitch theta = A/2 sin(2 om t), applied on top of
+ * the attitude setpoint at the start instant, with the exact desired body rate
+ * and its exact derivative (desired body frame):
+ *   Q_d = Q_0 * Qz(psi) * Qy(theta)
+ *   Omega_d = (-psi' sin(theta), theta', psi' cos(theta))
+ */
+void QuatAttitudeModuleBase::analyticReference(float t, Quatf &q_d, Vector3f &omega_d, Vector3f &omega_d_dot) const
+{
+	const float A = _common.ref_a.get();
+	const float om = _common.ref_om.get();
+
+	const float pz = A * sinf(om * t);
+	const float py = 0.5f * A * sinf(2.f * om * t);
+	const float pz_d = A * om * cosf(om * t);
+	const float py_d = A * om * cosf(2.f * om * t);
+	const float pz_dd = -A * om * om * sinf(om * t);
+	const float py_dd = -2.f * A * om * om * sinf(2.f * om * t);
+
+	const Quatf qz(cosf(pz / 2.f), 0.f, 0.f, sinf(pz / 2.f));
+	const Quatf qy(cosf(py / 2.f), 0.f, sinf(py / 2.f), 0.f);
+	q_d = _ref_q0 * qz * qy;
+	q_d.normalize();
+
+	omega_d = Vector3f(-pz_d * sinf(py), py_d, pz_d * cosf(py));
+	omega_d_dot = Vector3f(-pz_dd * sinf(py) - pz_d * cosf(py) * py_d,
+			       py_dd,
+			       pz_dd * cosf(py) - pz_d * sinf(py) * py_d);
+}
+
 void QuatAttitudeModuleBase::publishTorqueThrust(const Vector3f &torque_norm, const Vector3f &thrust_body,
 		const hrt_abstime &timestamp_sample)
 {
@@ -213,15 +244,42 @@ void QuatAttitudeModuleBase::Run()
 		return;
 	}
 
+	// reference actually used by the law: the setpoint stream, or the analytic reference
+	Quatf q_d = _q_d;
+	Vector3f omega_d = _omega_d;
+	Vector3f omega_d_dot = _omega_d_dot;
+	float ref_time = -1.f;
+
+	if (_common.ref_mode.get() == 1 && _have_setpoint) {
+		if (!_ref_active) {
+			_ref_active = true;
+			_ref_t0 = now;
+			_ref_q0 = _q_d;
+		}
+
+		ref_time = (now - _ref_t0) * 1e-6f;
+		analyticReference(ref_time, q_d, omega_d, omega_d_dot);
+		const int mode = _common.ff_mode.get();
+
+		if (mode < 1) { omega_d.setZero(); }
+
+		if (mode < 2) { omega_d_dot.setZero(); }
+
+	} else {
+		_ref_active = false;
+	}
+
 	quat_att_control_status_s st{};
 	st.controller = _controller_id;
 	st.dt = dt;
 	st.ff_mode = (uint8_t)_common.ff_mode.get();
-	_omega_d.copyTo(st.omega_d);
-	_omega_d_dot.copyTo(st.omega_d_dot);
+	st.ref_time = ref_time;
+	q_d.copyTo(st.q_d);
+	omega_d.copyTo(st.omega_d);
+	omega_d_dot.copyTo(st.omega_d_dot);
 
 	if (run) {
-		Vector3f tau_nm = computeTorqueNm(_q, omega, _q_d, _omega_d, _omega_d_dot, st);
+		Vector3f tau_nm = computeTorqueNm(_q, omega, q_d, omega_d, omega_d_dot, st);
 
 		// yaw has ~10x less authority than roll/pitch on the x500: component-wise
 		// saturation of the yaw torque (SPEC Sec. 3 allows component-wise saturation;

@@ -14,6 +14,8 @@ bool active               # true if this module published vehicle_torque_setpoin
 float32 dt                # controller step [s]
 
 float32[4] q_e            # quaternion error Q_d^-1 * Q (scalar first, q0e >= 0)
+float32[4] q_d              # desired attitude used by the law (scalar first)
+float32 ref_time          # time on the analytic reference (MC_QA_REF_MODE = 1) [s], -1 if the setpoint stream is used
 float32[3] omega_tilde    # body rate error Omega - R_e^T Omega_d [rad/s]
 float32[3] omega_d        # desired body rate used as feedforward [rad/s] (desired body frame)
 float32[3] omega_d_dot    # desired body angular acceleration used as feedforward [rad/s^2]

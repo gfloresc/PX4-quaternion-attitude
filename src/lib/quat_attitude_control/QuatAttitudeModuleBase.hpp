@@ -107,6 +107,7 @@ protected:
 private:
 	void parametersUpdated();
 	void updateReference(const vehicle_attitude_setpoint_s &sp);
+	void analyticReference(float t, matrix::Quatf &q_d, matrix::Vector3f &omega_d, matrix::Vector3f &omega_d_dot) const;
 	void publishTorqueThrust(const matrix::Vector3f &torque_norm, const matrix::Vector3f &thrust_body,
 				 const hrt_abstime &timestamp_sample);
 
@@ -144,6 +145,11 @@ private:
 	AlphaFilter<matrix::Vector3f> _omega_d_filter;
 	AlphaFilter<matrix::Vector3f> _omega_d_dot_filter;
 
+	// analytic reference (MC_QA_REF_MODE = 1): start instant and the attitude setpoint at the start
+	bool _ref_active{false};
+	hrt_abstime _ref_t0{0};
+	matrix::Quatf _ref_q0{};
+
 	hrt_abstime _last_run{0};
 	perf_counter_t _loop_perf;
 
@@ -165,7 +171,10 @@ private:
 			(ParamFloat<px4::params::MC_QA_WD_CUT>) wd_cut,
 			(ParamFloat<px4::params::MC_QA_WDD_CUT>) wdd_cut,
 			(ParamFloat<px4::params::MC_QA_WD_MAX>) wd_max,
-			(ParamFloat<px4::params::MC_QA_TAU_MAX_Y>) tau_max_y
+			(ParamFloat<px4::params::MC_QA_TAU_MAX_Y>) tau_max_y,
+			(ParamInt<px4::params::MC_QA_REF_MODE>) ref_mode,
+			(ParamFloat<px4::params::MC_QA_REF_A>) ref_a,
+			(ParamFloat<px4::params::MC_QA_REF_OM>) ref_om
 		)
 	} _common{this};
 };
