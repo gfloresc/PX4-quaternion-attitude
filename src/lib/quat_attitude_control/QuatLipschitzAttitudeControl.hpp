@@ -1,5 +1,5 @@
 /****************************************************************************
- * Lipschitz quaternion attitude controller (Flores & Torres, Eqs. (38)/(43)).
+ * Lipschitz quaternion attitude controller (Flores & Torres, regulation and tracking laws).
  *
  * Static full-state feedback: no observer, no integrator, no switching, no
  * memory between samples.  Header-only, templated on the scalar type so the
@@ -104,7 +104,7 @@ struct LipschitzGains {
 	T k3{2.0};    /* restoring            k3 qe */
 	T k4{0.35};   /* linear damping       k4 Omega~ */
 	T tau_max{1.3}; /* component-wise saturation [N m]; <= 0 disables */
-	T b{0.05};    /* Lyapunov cross term, only used for V (46) */
+	T b{0.05};    /* Lyapunov cross term, only used for V */
 };
 
 template<typename T>
@@ -113,11 +113,11 @@ struct LipschitzOutput {
 	Vec3<T> tau_unsat;  /* before saturation */
 	bool saturated{false};
 	AttitudeError<T> err;
-	T V{0};             /* Lyapunov function (46) */
+	T V{0};             /* Lyapunov function */
 };
 
 /*
- * Tracking law (43).  Regulation (38) is obtained with Qd = (1,0,0,0),
+ * Tracking law.  Regulation is obtained with Qd = (1,0,0,0),
  * Omega_d = dOmega_d = 0 (then Q_e = Q, Omega~ = Omega and the feedforward
  * terms vanish identically).
  */
@@ -136,7 +136,8 @@ inline LipschitzOutput<T> lipschitz_control(const Quat<T> &Q, const Vec3<T> &Ome
 
 	const Vec3<T> abs_Ot(std::fabs(Ot(0)), std::fabs(Ot(1)), std::fabs(Ot(2)));
 	const Vec3<T> coupling(abs_Ot(0) * qe(0), abs_Ot(1) * qe(1), abs_Ot(2) * qe(2)); /* diag(|Omega~|) qe */
-	const T root = std::sqrt(std::fmax(T(1) - q0e, T(0)));
+	const T one_minus_q0e = T(1) - q0e;
+	const T root = (one_minus_q0e > T(0)) ? T(std::sqrt(one_minus_q0e)) : T(0);
 
 	out.tau_unsat = Omega.cross(JO)                          /* gyroscopic */
 			- J * (hat(Omega) * e.omega_d_b)          /* - J [Omega]x Re^T Omega_d */
@@ -157,7 +158,7 @@ inline LipschitzOutput<T> lipschitz_control(const Quat<T> &Q, const Vec3<T> &Ome
 		}
 	}
 
-	/* V = 2 k3 (1 - q0e) + 1/2 Omega~^T J Omega~ + b qe^T J Omega~   (46) */
+	/* V = 2 k3 (1 - q0e) + 1/2 Omega~^T J Omega~ + b qe^T J Omega~ */
 	const Vec3<T> JOt = J * Ot;
 	out.V = T(2) * g.k3 * (T(1) - q0e) + T(0.5) * Ot.dot(JOt) + g.b * qe.dot(JOt);
 	return out;

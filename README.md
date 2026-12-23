@@ -1,3 +1,44 @@
+<div align="center">
+
+# PX4 with Lipschitz Quaternion Attitude Control
+
+PX4 v1.17.0 plus the attitude controller of *Fast Without Chattering: Lipschitz Quaternion Feedback for
+Exponential Attitude Regulation and Tracking Under Disturbances* (G. Flores and J. Torres, under review).
+
+<a href="https://youtu.be/No3JCPQHRS4"><img src="https://raw.githubusercontent.com/gfloresc/quaternion-attitude-sitl/main/docs/media/video_thumbnail.jpg" width="720" alt="Watch the video"></a>
+
+**[Video](https://youtu.be/No3JCPQHRS4)** &nbsp;·&nbsp;
+**[Simulations, results and instructions](https://github.com/gfloresc/quaternion-attitude-sitl)** &nbsp;·&nbsp;
+**[Guide for a real vehicle](https://github.com/gfloresc/quaternion-attitude-sitl/blob/main/docs/HARDWARE.md)**
+
+</div>
+
+```bash
+git clone --recursive https://github.com/gfloresc/PX4-quaternion-attitude.git
+cd PX4-quaternion-attitude
+make px4_sitl gz_x500                  # simulation, with QGroundControl open
+# in the PX4 console:  commander takeoff  ->  param set MC_ATT_CTRL_SEL 1
+make px4_fmu-v6x_quatatt               # firmware for the Pixhawk 6X (px4_fmu-v6c_quatatt for the 6C)
+```
+
+| `MC_ATT_CTRL_SEL` | Attitude controller | Code |
+|:---:|---|---|
+| 0 | PX4 attitude and rate loops (default) | `src/modules/mc_att_control`, `mc_rate_control` |
+| **1** | **Lipschitz quaternion feedback (proposed)** | [`src/modules/mc_quat_lipschitz_att`](src/modules/mc_quat_lipschitz_att) |
+| 2 | Quaternion PD | [`src/modules/mc_quat_pd_att`](src/modules/mc_quat_pd_att) |
+| 3 | Fixed-time sliding mode, for simulation only | [`src/modules/mc_quat_ftsmc_att`](src/modules/mc_quat_ftsmc_att) |
+
+The control laws are in [`src/lib/quat_attitude_control`](src/lib/quat_attitude_control).
+
+> [!WARNING]
+> Validated in simulation. The firmware compiles for the Pixhawk 6X and 6C but has not been flown on a real vehicle.
+> The default parameters are those of the simulated x500: read the guide before flying another one.
+
+This repository starts from an unmodified snapshot of [PX4 v1.17.0](https://github.com/PX4/PX4-Autopilot/tree/v1.17.0),
+without its history. It is not an official PX4 release. The original README follows.
+
+---
+
 # PX4 Drone Autopilot
 
 [![Releases](https://img.shields.io/github/release/PX4/PX4-Autopilot.svg)](https://github.com/PX4/PX4-Autopilot/releases) [![DOI](https://zenodo.org/badge/22634/PX4/PX4-Autopilot.svg)](https://zenodo.org/badge/latestdoi/22634/PX4/PX4-Autopilot)

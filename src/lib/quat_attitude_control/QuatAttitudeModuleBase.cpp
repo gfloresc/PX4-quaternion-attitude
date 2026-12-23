@@ -240,9 +240,24 @@ void QuatAttitudeModuleBase::Run()
 			 && _vehicle_control_mode.flag_control_rates_enabled;
 
 	if (!selected) {
+		if (_was_selected) {
+			// release the torque to mc_rate_control right away (it would otherwise wait for its watchdog)
+			quat_att_control_status_s released{};
+			released.controller = _controller_id;
+			released.active = false;
+			released.ref_time = -1.f;
+			released.timestamp_sample = now;
+			released.timestamp = hrt_absolute_time();
+			_status_pub.publish(released);
+			_was_selected = false;
+			_ref_active = false;
+		}
+
 		perf_end(_loop_perf);
 		return;
 	}
+
+	_was_selected = true;
 
 	// reference actually used by the law: the setpoint stream, or the analytic reference
 	Quatf q_d = _q_d;

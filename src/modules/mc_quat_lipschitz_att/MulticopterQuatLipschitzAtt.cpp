@@ -102,7 +102,7 @@ int MulticopterQuatLipschitzAtt::print_usage(const char *reason)
 	PRINT_MODULE_DESCRIPTION(
 		R"DESCR_STR(
 ### Description
-Lipschitz quaternion attitude controller (Flores & Torres, Eq. (43)): static
+Lipschitz quaternion attitude controller (Flores & Torres, tracking law): static
 full-state feedback of the quaternion and rate errors that replaces the
 mc_att_control + mc_rate_control cascade when MC_ATT_CTRL_SEL is 1.
 It subscribes to vehicle_attitude, vehicle_angular_velocity and

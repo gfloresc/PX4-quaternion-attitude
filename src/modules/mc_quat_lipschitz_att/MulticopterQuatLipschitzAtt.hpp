@@ -34,7 +34,7 @@
 /**
  * @file MulticopterQuatLipschitzAtt.hpp
  *
- * Lipschitz quaternion attitude controller module (proposed law, Eq. (43)).
+ * Lipschitz quaternion attitude controller module (proposed law).
  * Selected with MC_ATT_CTRL_SEL = 1.
  */
 

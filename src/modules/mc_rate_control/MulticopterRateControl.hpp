@@ -118,6 +118,7 @@ private:
 
 	bool _landed{true};
 	hrt_abstime _external_torque_last{0};
+	uint8_t _external_controller{0};
 	bool _external_active{false};
 	bool _external_fallback_warned{false};
 	bool _maybe_landed{true};

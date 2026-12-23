@@ -127,6 +127,7 @@ private:
 
 	vehicle_control_mode_s _vehicle_control_mode{};
 	bool _rotary_wing{true};
+	bool _was_selected{false};
 
 	// latest attitude estimate
 	matrix::Quatf _q{};

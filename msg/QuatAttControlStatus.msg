@@ -24,6 +24,6 @@ float32[3] torque_nm      # control torque after component-wise saturation [N m]
 float32[3] torque_unsat_nm # control torque before saturation [N m]
 float32[3] torque_norm    # normalized torque published to vehicle_torque_setpoint
 bool saturated            # component-wise saturation at tau_max active
-float32 lyapunov          # V (Eq. 46) with the module's gains (Lipschitz controller only)
+float32 lyapunov          # V with the module's gains (Lipschitz controller only)
 float32[3] sliding        # sliding variable (QFTSMC only)
 uint8 ff_mode             # 0 none, 1 Omega_d, 2 Omega_d and dOmega_d

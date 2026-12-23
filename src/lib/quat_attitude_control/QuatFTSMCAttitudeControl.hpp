@@ -83,7 +83,7 @@ inline FTSMCOutput<T> ftsmc_control(const Quat<T> &Q, const Vec3<T> &Omega,
 	sgnS.setZero();
 
 	if (g.phi > T(0)) {
-		if (Sn > T(0)) { sgnS = S / std::fmax(Sn, g.phi); }
+		if (Sn > T(0)) { sgnS = S / ((Sn > g.phi) ? Sn : g.phi); }
 
 	} else if (Sn > T(0)) {
 		sgnS = S / Sn;

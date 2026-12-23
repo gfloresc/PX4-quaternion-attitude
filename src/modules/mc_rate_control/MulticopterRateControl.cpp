@@ -197,6 +197,11 @@ MulticopterRateControl::Run()
 		while (_external_status_sub.update(&ext)) {
 			if (ext.active) {
 				_external_torque_last = ext.timestamp;
+				_external_controller = ext.controller;
+
+			} else if (ext.controller == _external_controller) {
+				// explicit release: take over now, do not hold the last torque until the watchdog expires
+				_external_torque_last = 0;
 			}
 		}
 

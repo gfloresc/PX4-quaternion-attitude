@@ -2,6 +2,6 @@ menuconfig MODULES_MC_QUAT_LIPSCHITZ_ATT
 	bool "mc_quat_lipschitz_att"
 	default n
 	---help---
-		Lipschitz quaternion attitude controller (Flores & Torres, Eq. (43)) replacing
+		Lipschitz quaternion attitude controller (Flores & Torres, tracking law) replacing
 		the mc_att_control + mc_rate_control cascade when MC_ATT_CTRL_SEL = 1.
 		Also hosts the common MC_QA_* parameters of the quaternion attitude controllers.

@@ -43,7 +43,7 @@
 /**
  * Nonlinear coupling gain k1
  *
- * Term -k1 diag(|Omega~|) q_e of Eq. (43). Must satisfy the gain conditions (54)-(55).
+ * Term -k1 diag(|Omega~|) q_e of the control law. Must satisfy the gain conditions beta_q, beta_omega > 0.
  *
  * @min 0.0
  * @max 10.0
@@ -55,7 +55,7 @@ PARAM_DEFINE_FLOAT(MC_QL_K1, 0.05f);
 /**
  * Restoring gain k3
  *
- * Term -k3 q_e of Eq. (43) [N m per unit quaternion vector]. Must satisfy (54) and the barrier (59).
+ * Term -k3 q_e of the control law [N m per unit quaternion vector]. Must satisfy beta_q > 0 and the barrier condition.
  *
  * @min 0.0
  * @max 100.0
@@ -67,7 +67,7 @@ PARAM_DEFINE_FLOAT(MC_QL_K3, 2.0f);
 /**
  * Linear damping gain k4
  *
- * Term -k4 Omega~ of Eq. (43) [N m s/rad]. Must satisfy (55).
+ * Term -k4 Omega~ of the control law [N m s/rad]. Must satisfy beta_omega > 0.
  *
  * @min 0.0
  * @max 100.0
@@ -79,7 +79,7 @@ PARAM_DEFINE_FLOAT(MC_QL_K4, 0.35f);
 /**
  * Vanishing damping gain kappa
  *
- * Term -kappa Omega~ sqrt(1 - q0e) of Eq. (43) [N m s/rad].
+ * Term -kappa Omega~ sqrt(1 - q0e) of the control law [N m s/rad].
  *
  * @min 0.0
  * @max 100.0
@@ -91,7 +91,7 @@ PARAM_DEFINE_FLOAT(MC_QL_KAPPA, 0.3f);
 /**
  * Lyapunov cross-term constant b
  *
- * Only used to log V (Eq. 46); it does not enter the control law.
+ * Only used to log V; it does not enter the control law.
  *
  * @min 0.0
  * @max 10.0
